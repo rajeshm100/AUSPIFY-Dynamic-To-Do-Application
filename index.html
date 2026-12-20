@@ -2,40 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Task 3 – Dynamic To-Do Application</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To-Do List</title>
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
-    <main class="app">
-      <h1>My To-Do List</h1>
-      <p>Add a task and check it off when it is done.</p>
+    <header>
+      <h1>To-Do List</h1>
+      <button id="theme-toggle" type="button">Switch to light mode</button>
+    </header>
 
+    <main>
       <form id="task-form">
-        <label class="visually-hidden" for="task-input">New task</label>
+        <label for="task-input">New task</label>
         <input
           id="task-input"
+          name="task"
           type="text"
           placeholder="Enter a task"
-          autocomplete="off"
+          required
         />
-        <button type="submit">Add</button>
+        <button type="submit">Add task</button>
       </form>
 
-      <label for="task-filter">Show tasks:</label>
-      <select id="task-filter">
-        <option value="all">All</option>
-        <option value="active">Active</option>
-        <option value="completed">Completed</option>
-      </select>
+      <div>
+        <label for="task-filter">Show tasks</label>
+        <select id="task-filter">
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
 
+      <p id="task-counter" role="status"></p>
+      <p id="empty-message" hidden></p>
       <ul id="task-list" aria-label="Tasks"></ul>
-      <p id="empty-message" hidden>No tasks yet. Add one above!</p>
-      <p id="task-counter" aria-live="polite"></p>
-      <button type="button" id="clear-completed" disabled>
-  Clear completed
-</button>
+
+      <button id="clear-completed" type="button" disabled>
+        Clear completed
+      </button>
     </main>
   </body>
 </html>

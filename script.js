@@ -5,9 +5,11 @@ const emptyMessage = document.getElementById("empty-message");
 const taskCounter = document.getElementById("task-counter");
 const taskFilter = document.getElementById("task-filter");
 const clearCompletedButton = document.getElementById("clear-completed");
+const themeToggle = document.getElementById("theme-toggle");
 
 const TASKS_KEY = "tasks";
 const FILTER_KEY = "todo-filter";
+const THEME_KEY = "todo-theme";
 
 let tasks = [];
 
@@ -49,12 +51,19 @@ function renderTasks() {
     } else if (filter === "completed") {
       emptyMessage.textContent = "No completed tasks.";
     } else {
-      emptyMessage.textContent = "No tasks yet. Add one above!";
+      emptyMessage.textContent = "Add your first task above!";
     }
   }
 
-  const completedCount = tasks.filter(task => task.completed).length;
-  taskCounter.textContent = `${completedCount} of ${tasks.length} tasks completed`;
+  const completedCount = tasks.filter((task) => task.completed).length;
+  const remainingCount = tasks.length - completedCount;
+  const taskWord = tasks.length === 1 ? "task" : "tasks";
+
+  taskCounter.textContent =
+    tasks.length === 0
+      ? "No tasks yet"
+      : `${completedCount} of ${tasks.length} ${taskWord} completed; ${remainingCount} remaining`;
+
   clearCompletedButton.disabled = completedCount === 0;
 
   visibleTasks.forEach(({ task, index }) => {
@@ -109,6 +118,14 @@ function renderTasks() {
   });
 }
 
+function setTheme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  themeToggle.textContent = dark
+    ? "Switch to light mode"
+    : "Switch to dark mode";
+  localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+}
+
 taskForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
@@ -129,9 +146,15 @@ taskFilter.addEventListener("change", function () {
 });
 
 clearCompletedButton.addEventListener("click", function () {
-  tasks = tasks.filter(task => !task.completed);
+  tasks = tasks.filter((task) => !task.completed);
   saveTasks();
   renderTasks();
 });
 
+themeToggle.addEventListener("click", function () {
+  setTheme(!document.documentElement.classList.contains("dark"));
+});
+
+const savedTheme = localStorage.getItem(THEME_KEY);
+setTheme(savedTheme !== "light");
 renderTasks();

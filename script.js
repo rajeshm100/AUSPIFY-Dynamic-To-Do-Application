@@ -1,6 +1,8 @@
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
+const emptyMessage = document.getElementById("empty-message");
+const taskCounter = document.getElementById("task-counter");
 const storageKey = "todo-tasks";
 
 let tasks = [];
@@ -30,6 +32,31 @@ function saveTasks() {
 
 function renderTasks() {
   taskList.textContent = "";
+  emptyMessage.hidden = tasks.length > 0;
+
+  let completedCount = 0;
+
+  tasks.forEach(function (task) {
+    if (task.completed) {
+      completedCount++;
+    }
+  });
+
+  const remainingCount = tasks.length - completedCount;
+  const totalLabel = tasks.length === 1 ? "task" : "tasks";
+  const remainingLabel = remainingCount === 1 ? "task" : "tasks";
+
+  taskCounter.textContent =
+    completedCount +
+    " of " +
+    tasks.length +
+    " " +
+    totalLabel +
+    " completed, " +
+    remainingCount +
+    " " +
+    remainingLabel +
+    " remaining";
 
   tasks.forEach(function (task, index) {
     const listItem = document.createElement("li");
@@ -70,6 +97,7 @@ function renderTasks() {
     taskList.appendChild(listItem);
   });
 }
+
 taskForm.addEventListener("submit", function (event) {
   event.preventDefault();
 

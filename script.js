@@ -62,6 +62,7 @@ function renderTasks() {
     const listItem = document.createElement("li");
     const checkbox = document.createElement("input");
     const taskText = document.createElement("span");
+    const editButton = document.createElement("button");
     const deleteButton = document.createElement("button");
 
     checkbox.type = "checkbox";
@@ -80,6 +81,24 @@ function renderTasks() {
       renderTasks();
     });
 
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.className = "edit-button";
+    editButton.setAttribute("aria-label", "Edit task: " + task.text);
+
+    editButton.addEventListener("click", function () {
+      const updatedText = prompt("Edit your task:", task.text);
+
+      // Leave the task unchanged if the user cancels or enters blank text.
+      if (updatedText === null || updatedText.trim() === "") {
+        return;
+      }
+
+      tasks[index].text = updatedText.trim();
+      saveTasks();
+      renderTasks();
+    });
+
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
     deleteButton.className = "delete-button";
@@ -93,6 +112,7 @@ function renderTasks() {
 
     listItem.appendChild(checkbox);
     listItem.appendChild(taskText);
+    listItem.appendChild(editButton);
     listItem.appendChild(deleteButton);
     taskList.appendChild(listItem);
   });

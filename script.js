@@ -1,15 +1,19 @@
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
+const taskPriority = document.getElementById("task-priority");
 const taskList = document.getElementById("task-list");
 const emptyMessage = document.getElementById("empty-message");
 const taskCounter = document.getElementById("task-counter");
 const taskFilter = document.getElementById("task-filter");
+const prioritySort = document.getElementById("priority-sort");
 const clearCompletedButton = document.getElementById("clear-completed");
 const themeToggle = document.getElementById("theme-toggle");
 
 const TASKS_KEY = "tasks";
 const FILTER_KEY = "todo-filter";
 const THEME_KEY = "todo-theme";
+const PRIORITIES = ["low", "medium", "high"];
+const PRIORITY_RANK = { low: 0, medium: 1, high: 2 };
 
 let tasks = [];
 
@@ -42,6 +46,17 @@ function renderTasks() {
       if (filter === "completed") return task.completed;
       return true;
     });
+
+  if (prioritySort.value !== "original") {
+    const direction = prioritySort.value === "high-first" ? -1 : 1;
+
+    visibleTasks.sort((a, b) => {
+      const rankA = PRIORITY_RANK[a.task.priority] ?? PRIORITY_RANK.medium;
+      const rankB = PRIORITY_RANK[b.task.priority] ?? PRIORITY_RANK.medium;
+
+      return direction * (rankA - rankB) || a.index - b.index;
+    });
+  }
 
   emptyMessage.hidden = visibleTasks.length > 0;
 
@@ -87,6 +102,27 @@ function renderTasks() {
       taskText.classList.add("completed");
     }
 
+    const prioritySelect = document.createElement("select");
+    prioritySelect.setAttribute("aria-label", `Priority for ${task.text}`);
+
+    PRIORITIES.forEach((priority) => {
+      const option = document.createElement("option");
+      option.value = priority;
+      option.textContent = priority[0].toUpperCase() + priority.slice(1);
+      prioritySelect.appendChild(option);
+    });
+
+    // Tasks saved before priorities were added default to Medium.
+    prioritySelect.value = PRIORITIES.includes(task.priority)
+      ? task.priority
+      : "medium";
+
+    prioritySelect.addEventListener("change", function () {
+      tasks[index].priority = prioritySelect.value;
+      saveTasks();
+      renderTasks();
+    });
+
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.textContent = "Edit";
@@ -113,7 +149,13 @@ function renderTasks() {
       renderTasks();
     });
 
-    listItem.append(checkbox, taskText, editButton, deleteButton);
+    listItem.append(
+      checkbox,
+      taskText,
+      prioritySelect,
+      editButton,
+      deleteButton,
+    );
     taskList.appendChild(listItem);
   });
 }
@@ -132,7 +174,12 @@ taskForm.addEventListener("submit", function (event) {
   const text = taskInput.value.trim();
   if (text === "") return;
 
-  tasks.push({ text, completed: false });
+  tasks.push({
+    text,
+    completed: false,
+    priority: taskPriority.value,
+  });
+
   saveTasks();
   renderTasks();
 
@@ -144,6 +191,8 @@ taskFilter.addEventListener("change", function () {
   localStorage.setItem(FILTER_KEY, taskFilter.value);
   renderTasks();
 });
+
+prioritySort.addEventListener("change", renderTasks);
 
 clearCompletedButton.addEventListener("click", function () {
   tasks = tasks.filter((task) => !task.completed);

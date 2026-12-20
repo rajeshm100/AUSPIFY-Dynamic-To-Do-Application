@@ -1,47 +1,53 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>To-Do List</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
-  </head>
-  <body>
-    <header>
-      <h1>To-Do List</h1>
-      <button id="theme-toggle" type="button">Switch to light mode</button>
-    </header>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>To-Do List</h1>
 
-    <main>
-      <form id="task-form">
-        <label for="task-input">New task</label>
-        <input
-          id="task-input"
-          name="task"
-          type="text"
-          placeholder="Enter a task"
-          required
-        />
-        <button type="submit">Add task</button>
-      </form>
+    <button id="theme-toggle" type="button">Switch to light mode</button>
 
-      <div>
-        <label for="task-filter">Show tasks</label>
-        <select id="task-filter">
-          <option value="all">All</option>
-          <option value="active">Active</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
+    <form id="task-form">
+      <label for="task-input">New task</label>
+      <input id="task-input" type="text" required>
 
-      <p id="task-counter" role="status"></p>
-      <p id="empty-message" hidden></p>
-      <ul id="task-list" aria-label="Tasks"></ul>
+      <label for="task-priority">Priority</label>
+      <select id="task-priority" name="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
 
-      <button id="clear-completed" type="button" disabled>
-        Clear completed
-      </button>
-    </main>
-  </body>
+      <button type="submit">Add task</button>
+    </form>
+
+    <label for="task-filter">Filter tasks</label>
+    <select id="task-filter">
+      <option value="all">All</option>
+      <option value="active">Active</option>
+      <option value="completed">Completed</option>
+    </select>
+
+    <label for="priority-sort">Sort tasks</label>
+    <select id="priority-sort">
+      <option value="original">Original order</option>
+      <option value="high-first">Priority: high to low</option>
+      <option value="low-first">Priority: low to high</option>
+    </select>
+
+    <p id="task-counter" aria-live="polite"></p>
+    <p id="empty-message" hidden></p>
+    <ul id="task-list"></ul>
+
+    <button id="clear-completed" type="button" disabled>
+      Clear completed
+    </button>
+  </main>
+</body>
 </html>

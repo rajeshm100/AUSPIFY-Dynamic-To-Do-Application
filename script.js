@@ -3,77 +3,67 @@ const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
 const emptyMessage = document.getElementById("empty-message");
 const taskCounter = document.getElementById("task-counter");
-const storageKey = "todo-tasks";
+const taskFilter = document.getElementById("task-filter");
+const clearCompletedButton = document.getElementById("clear-completed");
+
+const TASKS_KEY = "tasks";
+const FILTER_KEY = "todo-filter";
 
 let tasks = [];
 
-// Load saved tasks, or start with an empty list.
 try {
-  const savedTasks = localStorage.getItem(storageKey);
-
-  if (savedTasks) {
-    const parsedTasks = JSON.parse(savedTasks);
-
-    if (Array.isArray(parsedTasks)) {
-      tasks = parsedTasks;
-    }
+  const savedTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
+  if (Array.isArray(savedTasks)) {
+    tasks = savedTasks;
   }
 } catch (error) {
-  console.error("Could not load tasks from Local Storage.", error);
+  console.error("Could not load saved tasks:", error);
+}
+
+const savedFilter = localStorage.getItem(FILTER_KEY);
+if (["all", "active", "completed"].includes(savedFilter)) {
+  taskFilter.value = savedFilter;
 }
 
 function saveTasks() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(tasks));
-  } catch (error) {
-    console.error("Could not save tasks to Local Storage.", error);
-  }
+  localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
 }
 
 function renderTasks() {
-  taskList.textContent = "";
-  emptyMessage.hidden = tasks.length > 0;
+  const filter = taskFilter.value;
+  taskList.innerHTML = "";
 
-  let completedCount = 0;
+  const visibleTasks = tasks
+    .map((task, index) => ({ task, index }))
+    .filter(({ task }) => {
+      if (filter === "active") return !task.completed;
+      if (filter === "completed") return task.completed;
+      return true;
+    });
 
-  tasks.forEach(function (task) {
-    if (task.completed) {
-      completedCount++;
+  emptyMessage.hidden = visibleTasks.length > 0;
+
+  if (visibleTasks.length === 0) {
+    if (filter === "active") {
+      emptyMessage.textContent = "No active tasks.";
+    } else if (filter === "completed") {
+      emptyMessage.textContent = "No completed tasks.";
+    } else {
+      emptyMessage.textContent = "No tasks yet. Add one above!";
     }
-  });
+  }
 
-  const remainingCount = tasks.length - completedCount;
-  const totalLabel = tasks.length === 1 ? "task" : "tasks";
-  const remainingLabel = remainingCount === 1 ? "task" : "tasks";
+  const completedCount = tasks.filter(task => task.completed).length;
+  taskCounter.textContent = `${completedCount} of ${tasks.length} tasks completed`;
+  clearCompletedButton.disabled = completedCount === 0;
 
-  taskCounter.textContent =
-    completedCount +
-    " of " +
-    tasks.length +
-    " " +
-    totalLabel +
-    " completed, " +
-    remainingCount +
-    " " +
-    remainingLabel +
-    " remaining";
-
-  tasks.forEach(function (task, index) {
+  visibleTasks.forEach(({ task, index }) => {
     const listItem = document.createElement("li");
-    const checkbox = document.createElement("input");
-    const taskText = document.createElement("span");
-    const editButton = document.createElement("button");
-    const deleteButton = document.createElement("button");
 
+    const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
-    checkbox.setAttribute("aria-label", "Mark task complete: " + task.text);
-
-    taskText.textContent = task.text;
-
-    if (task.completed) {
-      listItem.classList.add("completed");
-    }
+    checkbox.setAttribute("aria-label", `Mark ${task.text} as completed`);
 
     checkbox.addEventListener("change", function () {
       tasks[index].completed = checkbox.checked;
@@ -81,28 +71,32 @@ function renderTasks() {
       renderTasks();
     });
 
+    const taskText = document.createElement("span");
+    taskText.textContent = task.text;
+
+    if (task.completed) {
+      taskText.classList.add("completed");
+    }
+
+    const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.textContent = "Edit";
-    editButton.className = "edit-button";
-    editButton.setAttribute("aria-label", "Edit task: " + task.text);
+    editButton.setAttribute("aria-label", `Edit ${task.text}`);
 
     editButton.addEventListener("click", function () {
-      const updatedText = prompt("Edit your task:", task.text);
+      const editedText = prompt("Edit your task:", task.text);
 
-      // Leave the task unchanged if the user cancels or enters blank text.
-      if (updatedText === null || updatedText.trim() === "") {
-        return;
+      if (editedText !== null && editedText.trim() !== "") {
+        tasks[index].text = editedText.trim();
+        saveTasks();
+        renderTasks();
       }
-
-      tasks[index].text = updatedText.trim();
-      saveTasks();
-      renderTasks();
     });
 
+    const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
-    deleteButton.className = "delete-button";
-    deleteButton.setAttribute("aria-label", "Delete task: " + task.text);
+    deleteButton.setAttribute("aria-label", `Delete ${task.text}`);
 
     deleteButton.addEventListener("click", function () {
       tasks.splice(index, 1);
@@ -110,10 +104,7 @@ function renderTasks() {
       renderTasks();
     });
 
-    listItem.appendChild(checkbox);
-    listItem.appendChild(taskText);
-    listItem.appendChild(editButton);
-    listItem.appendChild(deleteButton);
+    listItem.append(checkbox, taskText, editButton, deleteButton);
     taskList.appendChild(listItem);
   });
 }
@@ -121,17 +112,26 @@ function renderTasks() {
 taskForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
-  const taskText = taskInput.value.trim();
+  const text = taskInput.value.trim();
+  if (text === "") return;
 
-  if (taskText === "") {
-    return;
-  }
-
-  tasks.push({ text: taskText, completed: false });
+  tasks.push({ text, completed: false });
   saveTasks();
   renderTasks();
+
   taskInput.value = "";
   taskInput.focus();
+});
+
+taskFilter.addEventListener("change", function () {
+  localStorage.setItem(FILTER_KEY, taskFilter.value);
+  renderTasks();
+});
+
+clearCompletedButton.addEventListener("click", function () {
+  tasks = tasks.filter(task => !task.completed);
+  saveTasks();
+  renderTasks();
 });
 
 renderTasks();

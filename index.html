@@ -23,9 +23,19 @@
         <button type="submit">Add</button>
       </form>
 
+      <label for="task-filter">Show tasks:</label>
+      <select id="task-filter">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
+      </select>
+
       <ul id="task-list" aria-label="Tasks"></ul>
       <p id="empty-message" hidden>No tasks yet. Add one above!</p>
       <p id="task-counter" aria-live="polite"></p>
+      <button type="button" id="clear-completed" disabled>
+  Clear completed
+</button>
     </main>
   </body>
 </html>
